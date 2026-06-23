@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Project Trend Spotting - Discussion Guide V2</title>
+    <meta name="description" content="Interactive On-Trade Discussion Guide V2">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hei-green': '#008200',
+                        'hei-dark': '#004000',
+                        'hei-black': '#0a120a',
+                        'hei-red': '#FF2B00',
+                        'hei-silver': '#e2e8f0',
+                        'card': '#ffffff',
+                        'card-foreground': '#0f172a',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom Styles for Scrollbar and Animations -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a120a;
+            overscroll-behavior-y: none; /* Prevents pull-to-refresh on mobile */
+        }
+
+        /* Custom Scrollbar for Cue Cards */
+        .cue-card-content::-webkit-scrollbar {
+            width: 4px;
+        }
+        .cue-card-content::-webkit-scrollbar-track {
+            background: transparent; 
+        }
+        .cue-card-content::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5); 
+            border-radius: 4px;
+        }
+
+        /* Smooth transitions for the card stack */
+        .card-transition {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform, opacity;
+        }
+
+        /* Hide scrollbar for cleaner mobile look but allow scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-800 overflow-x-hidden selection:bg-hei-green selection:text-white">
+
+    <!-- Hero Section -->
+    <div class="relative bg-gradient-to-b from-hei-green to-hei-black h-[100dvh] flex flex-col items-center justify-center overflow-hidden">
+        
+        <!-- Decorative Background Elements -->
+        <div class="absolute -top-[10vh] -right-[10vh] w-[30vh] h-[30vh] rounded-full bg-white/10 blur-3xl"></div>
+        <div class="absolute bottom-[20vh] -left-[10vh] w-[40vh] h-[40vh] rounded-full bg-hei-red/20 blur-3xl"></div>
+
+        <div class="relative z-10 flex flex-col items-center text-center px-6 w-full max-w-md mx-auto">
+            <!-- Red Star SVG -->
+            <svg class="w-12 h-12 mb-4 drop-shadow-[0_0_15px_rgba(255,43,0,0.8)]" viewBox="0 0 51 48" fill="#FF2B00" xmlns="http://www.w3.org/2000/svg">
+                <path d="m25.5 0 7.88 16.12 17.62 2.56-12.75 12.43 3.01 17.55L25.5 39.86 9.74 48.66l3.01-17.55L0 18.68l17.62-2.56z"/>
+            </svg>
+
+            <span class="text-white/80 font-bold tracking-widest uppercase mb-3 text-xs md:text-sm">Project Trend Spotting</span>
+            <h1 class="text-white text-5xl md:text-6xl font-black mb-1 tracking-tight">SAFARI</h1>
+            <h1 class="text-white text-3xl md:text-4xl font-bold mb-6">Discussion Guide V2</h1>
+            <p class="text-slate-300 mb-10 text-sm md:text-base">Swipeable cue cards. One question per card for focused moderating.</p>
+            
+            <button onclick="scrollToCards()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 whitespace-nowrap font-bold text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white border-white border-2 bg-transparent hover:bg-white hover:text-hei-green text-white h-14 rounded-xl px-10 shadow-[0_0_20px_rgba(255,255,255,0.15)] active:scale-95">
+                Start Moderating
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+        </div>
+
+        <!-- SVG Wave Divider -->
+        <svg class="absolute bottom-0 w-[200%] md:w-full left-0 transform translate-y-[1px]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800.998 81">
+            <path fill="#f8fafc" d="M0,56.777S64.414,1.956,159.409.044,320.12,59.327,446.346,56.777,672.772.044,790.54.044s198.448,58.008,317.517,56.733S1313.012.044,1398.9.044,1620.77,58.052,1801,56.777V81H0Z"></path>
+        </svg>
+    </div>
+
+    <!-- Interactive Cue Cards Section -->
+    <div id="cue-cards-section" class="bg-slate-50 min-h-[100dvh] py-12 md:py-20 relative flex flex-col">
+        <div class="w-full max-w-md mx-auto px-4 flex flex-col h-full flex-1">
+            
+            <!-- Header & Progress -->
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-black text-hei-black tracking-tight uppercase flex items-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 51 48" fill="#FF2B00" xmlns="http://www.w3.org/2000/svg"><path d="m25.5 0 7.88 16.12 17.62 2.56-12.75 12.43 3.01 17.55L25.5 39.86 9.74 48.66l3.01-17.55L0 18.68l17.62-2.56z"/></svg>
+                    Moderator Deck
+                </h2>
+                <div class="bg-white px-3 py-1.5 rounded-full shadow-sm border border-gray-200 font-bold text-xs text-hei-green">
+                    <span id="progress-text">1 / 20</span>
+                </div>
+            </div>
+
+            <!-- Enhanced Progress Bar -->
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-8 shadow-inner overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-hei-green to-hei-red h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 5%"></div>
+            </div>
+
+            <!-- Card Stack Container -->
+            <div id="card-stack" class="relative w-full flex-1 min-h-[65vh] md:min-h-[500px] perspective-1000 touch-pan-y">
+                
+                <!-- CARD 1: Field Rules -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-slate-200 flex flex-col overflow-hidden" data-bg="bg-white">
+                    <div class="bg-slate-100 px-5 py-3 border-b border-slate-200 flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Setup</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center no-scrollbar">
+                        <h2 class="text-2xl font-black text-hei-black mb-6 uppercase tracking-tight">Workshop Field Rules</h2>
+                        <ul class="space-y-4 text-slate-700 text-sm md:text-base">
+                            <li class="flex gap-3 items-start">
+                                <span class="text-hei-red font-black mt-0.5">1.</span> 
+                                <div><strong>Stay Casual:</strong> Treat this as a friendly discussion, not an interview. Maintain a relaxed tone.</div>
+                            </li>
+                            <li class="flex gap-3 items-start">
+                                <span class="text-hei-red font-black mt-0.5">2.</span> 
+                                <div><strong>Be Flexible:</strong> Adapt the guide as needed based on the flow of conversation.</div>
+                            </li>
+                            <li class="flex gap-3 items-start">
+                                <span class="text-hei-red font-black mt-0.5">3.</span> 
+                                <div><strong>Capture Quotes:</strong> Note any particularly insightful or memorable verbatim comments.</div>
+                            </li>
+                            <li class="flex gap-3 items-start">
+                                <span class="text-hei-red font-black mt-0.5">4.</span> 
+                                <div><strong>Observe & Record:</strong> Pay attention to behaviour/interactions. Take pictures/videos for record.</div>
+                            </li>
+                            <li class="flex gap-3 items-start">
+                                <span class="text-hei-red font-black mt-0.5">5.</span> 
+                                <div><strong>Balanced Response:</strong> Ensure you gain insight from <em>both</em> respondents in the pair.</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- CARD 2: Phase 1 Setup -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-hei-green/20 flex flex-col overflow-hidden" data-bg="bg-slate-50">
+                    <div class="bg-hei-green px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 1 (10 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center no-scrollbar text-center">
+                        <h2 class="text-3xl font-black text-hei-black mb-2 uppercase tracking-tight">Welcome & Baseline Mapping</h2>
+                        
+                        <div class="mt-8 space-y-6">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <h3 class="text-xs font-bold text-hei-green uppercase tracking-wider mb-1">Location</h3>
+                                <p class="text-lg font-bold text-hei-black">Ipsos Office</p>
+                            </div>
+                            
+                            <div class="bg-hei-green/10 p-4 rounded-xl border border-hei-green/20">
+                                <h3 class="text-xs font-bold text-hei-dark uppercase tracking-wider mb-1">Goal</h3>
+                                <p class="text-hei-dark font-medium">Break the ice and capture their unprompted, raw definition of premium.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 3: Phase 1 - Q1 -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-hei-green/20 flex flex-col overflow-hidden" data-bg="bg-white">
+                    <div class="bg-hei-green px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 1 (10 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center items-center text-center no-scrollbar relative">
+                        <span class="absolute top-2 left-4 text-8xl text-slate-100 font-black select-none">Q</span>
+                        <h2 class="text-2xl md:text-3xl font-black text-hei-black leading-tight relative z-10">
+                            Please introduce yourselves.
+                        </h2>
+                        <p class="text-slate-500 mt-4 font-medium relative z-10">(Name, Age, Occupation, Hobby)</p>
+                    </div>
+                </div>
+
+                <!-- CARD 4: Phase 1 - Q2 -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-hei-green/20 flex flex-col overflow-hidden" data-bg="bg-white">
+                    <div class="bg-hei-green px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 1 (10 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center items-center text-center no-scrollbar relative">
+                        <span class="absolute top-2 left-4 text-8xl text-slate-100 font-black select-none">Q</span>
+                        <h2 class="text-2xl md:text-3xl font-black text-hei-black leading-tight relative z-10">
+                            What was a <span class="text-hei-green">memorable outing</span> you had recently?
+                        </h2>
+                    </div>
+                </div>
+
+                <!-- CARD 5: Phase 1 - Q3 -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-hei-green/20 flex flex-col overflow-hidden" data-bg="bg-white">
+                    <div class="bg-hei-green px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 1 (10 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center items-center text-center no-scrollbar relative">
+                        <span class="absolute top-2 left-4 text-8xl text-slate-100 font-black select-none">Q</span>
+                        <h2 class="text-2xl md:text-3xl font-black text-hei-black leading-tight relative z-10">
+                            What does the word <span class="text-hei-red">"premium"</span> mean to you?
+                        </h2>
+                        <p class="text-slate-600 mt-6 font-medium relative z-10 text-lg">What categories or brands do you associate "premium" with?</p>
+                    </div>
+                </div>
+
+                <!-- CARD 6: Phase 1 - Q4 -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-hei-green/20 flex flex-col overflow-hidden" data-bg="bg-white">
+                    <div class="bg-hei-green px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 1 (10 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center items-center text-center no-scrollbar relative">
+                        <span class="absolute top-2 left-4 text-8xl text-slate-100 font-black select-none">Q</span>
+                        <h2 class="text-2xl md:text-3xl font-black text-hei-black leading-tight relative z-10">
+                            What is a recent product you bought where you <span class="text-hei-green">willingly paid more</span>, but it felt worth it?
+                        </h2>
+                        <p class="text-slate-600 mt-6 font-medium relative z-10 text-lg">Talk us through that purchase.</p>
+                    </div>
+                </div>
+
+                <!-- CARD 7: Phase 2 Setup -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-hei-dark/20 flex flex-col overflow-hidden" data-bg="bg-slate-50">
+                    <div class="bg-hei-dark px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 2 (45 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center no-scrollbar text-center">
+                        <h2 class="text-3xl font-black text-hei-black mb-2 uppercase tracking-tight">Premium Benchmark Safari</h2>
+                        
+                        <div class="mt-8 space-y-6">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <h3 class="text-xs font-bold text-hei-dark uppercase tracking-wider mb-1">Location</h3>
+                                <p class="text-lg font-bold text-hei-black">2-3 Respondent-Chosen Premium Retailers</p>
+                                <p class="text-sm text-slate-500">(F&B, Fashion, Tech, etc.)</p>
+                            </div>
+                            
+                            <div class="bg-hei-dark/10 p-4 rounded-xl border border-hei-dark/20">
+                                <h3 class="text-xs font-bold text-hei-dark uppercase tracking-wider mb-1">Goal</h3>
+                                <p class="text-hei-dark font-medium">Deeply deconstruct cross-category luxury triggers (Aesthetics, Rarity, Ritual) in their natural environment.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 8: Phase 2 - Q1 -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-hei-dark/20 flex flex-col overflow-hidden" data-bg="bg-white">
+                    <div class="bg-hei-dark px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 2 (45 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center items-center text-center no-scrollbar relative">
+                        <span class="absolute top-2 left-4 text-8xl text-slate-100 font-black select-none">Q</span>
+                        <h2 class="text-2xl md:text-3xl font-black text-hei-black leading-tight relative z-10">
+                            What is the <span class="text-hei-red">very first thing</span> that draws you into this specific shop?
+                        </h2>
+                        <p class="text-slate-600 mt-6 font-medium relative z-10 text-lg">Is it the lighting, the display layouts, the music, or the sheer space?</p>
+                    </div>
+                </div>
+
+                <!-- CARD 9: Phase 2 - Q2 -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-hei-dark/20 flex flex-col overflow-hidden" data-bg="bg-white">
+                    <div class="bg-hei-dark px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 2 (45 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center items-center text-center no-scrollbar relative">
+                        <span class="absolute top-2 left-4 text-8xl text-slate-100 font-black select-none">Q</span>
+                        <p class="text-hei-green font-bold mb-4 uppercase tracking-widest text-sm relative z-10">Action</p>
+                        <h2 class="text-2xl md:text-3xl font-black text-hei-black leading-tight relative z-10">
+                            Pick up any item you like here.
+                        </h2>
+                        <p class="text-slate-600 mt-6 font-medium relative z-10 text-lg">What do the touch, the material weight, or the clean design <strong class="text-hei-black">tell your hands</strong> before you look at the price tag?</p>
+                    </div>
+                </div>
+
+                <!-- CARD 10: Phase 2 - Q3 -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-hei-dark/20 flex flex-col overflow-hidden" data-bg="bg-white">
+                    <div class="bg-hei-dark px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 2 (45 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center items-center text-center no-scrollbar relative">
+                        <span class="absolute top-2 left-4 text-8xl text-slate-100 font-black select-none">Q</span>
+                        <h2 class="text-2xl md:text-3xl font-black text-hei-black leading-tight relative z-10">
+                            Look around the room.
+                        </h2>
+                        <p class="text-slate-600 mt-6 font-medium relative z-10 text-lg">What <strong class="text-hei-green">subtle cues</strong> in this store secretly tell your brain, <em>'This place is premium and expensive,'</em> without them having to shout it?</p>
+                    </div>
+                </div>
+
+                <!-- CARD 11: Phase 2 - Q4 -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-hei-dark/20 flex flex-col overflow-hidden" data-bg="bg-white">
+                    <div class="bg-hei-dark px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 2 (45 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center items-center text-center no-scrollbar relative">
+                        <span class="absolute top-2 left-4 text-8xl text-slate-100 font-black select-none">Q</span>
+                        <h2 class="text-2xl md:text-3xl font-black text-hei-black leading-tight relative z-10 mb-6">
+                            Probe the reason why it’s premium based on these pillars:
+                        </h2>
+                        <div class="flex flex-wrap justify-center gap-2 relative z-10">
+                            <span class="bg-slate-100 text-hei-dark px-3 py-1 rounded-full font-bold border border-slate-200">Packaging</span>
+                            <span class="bg-slate-100 text-hei-dark px-3 py-1 rounded-full font-bold border border-slate-200">Brand Story</span>
+                            <span class="bg-slate-100 text-hei-dark px-3 py-1 rounded-full font-bold border border-slate-200">Rarity</span>
+                            <span class="bg-slate-100 text-hei-dark px-3 py-1 rounded-full font-bold border border-slate-200">Quality</span>
+                            <span class="bg-slate-100 text-hei-dark px-3 py-1 rounded-full font-bold border border-slate-200">Customer Service</span>
+                        </div>
+                        <p class="text-slate-400 mt-8 text-xs font-bold uppercase tracking-widest relative z-10">*Repeat for next retailer</p>
+                    </div>
+                </div>
+
+                <!-- CARD 12: Phase 3 Setup (NIGHTLIFE VIBE) -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.3)] border border-hei-black flex flex-col overflow-hidden" data-bg="bg-hei-black">
+                    <div class="bg-hei-red px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 3 (20 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center no-scrollbar text-center">
+                        <h2 class="text-3xl font-black text-white mb-2 uppercase tracking-tight">Alcohol Reality Check</h2>
+                        
+                        <div class="mt-8 space-y-6">
+                            <div class="bg-white/10 p-4 rounded-xl border border-white/20 shadow-sm backdrop-blur-sm">
+                                <h3 class="text-xs font-bold text-hei-silver uppercase tracking-wider mb-1">Location</h3>
+                                <p class="text-lg font-bold text-white">Nearby Off-Trade Convenience Stores</p>
+                            </div>
+                            
+                            <div class="bg-hei-red/10 p-4 rounded-xl border border-hei-red/30">
+                                <h3 class="text-xs font-bold text-hei-red uppercase tracking-wider mb-1">Goal</h3>
+                                <p class="text-slate-300 font-medium">Benchmark the off-trade alcohol shelf against the lifestyle premium retail cues just observed.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 13: Phase 3 - Q1 -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.3)] border border-hei-black flex flex-col overflow-hidden" data-bg="bg-hei-black">
+                    <div class="bg-hei-red px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 3 (20 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center items-center text-center no-scrollbar relative">
+                        <span class="absolute top-2 left-4 text-8xl text-white/5 font-black select-none">Q</span>
+                        <p class="text-hei-red font-bold mb-4 uppercase tracking-widest text-sm relative z-10">Action</p>
+                        <h2 class="text-2xl md:text-3xl font-black text-white leading-tight relative z-10">
+                            Scan the shelf naturally. Point to the one alcoholic drink that instantly screams 'premium.'
+                        </h2>
+                        <p class="text-slate-300 mt-6 font-medium relative z-10 text-lg">What did your eyes land on first?</p>
+                    </div>
+                </div>
+
+                <!-- CARD 14: Phase 3 - Q2 -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.3)] border border-hei-black flex flex-col overflow-hidden" data-bg="bg-hei-black">
+                    <div class="bg-hei-red px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 3 (20 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center items-center text-center no-scrollbar relative">
+                        <span class="absolute top-2 left-4 text-8xl text-white/5 font-black select-none">Q</span>
+                        <p class="text-hei-red font-bold mb-4 uppercase tracking-widest text-sm relative z-10">Action</p>
+                        <h2 class="text-2xl md:text-3xl font-black text-white leading-tight relative z-10">
+                            Have them hold the product.
+                        </h2>
+                        <p class="text-slate-300 mt-6 font-medium relative z-10 text-lg">What is it that makes it premium?</p>
+                        <p class="text-slate-500 mt-2 text-sm relative z-10">(Check for Pack & Design, Format, Origin/Quality)</p>
+                    </div>
+                </div>
+
+                <!-- CARD 15: Phase 3 - Q3 -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.3)] border border-hei-black flex flex-col overflow-hidden" data-bg="bg-hei-black">
+                    <div class="bg-hei-red px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 3 (20 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center items-center text-center no-scrollbar relative">
+                        <span class="absolute top-2 left-4 text-8xl text-white/5 font-black select-none">Q</span>
+                        <h2 class="text-2xl md:text-3xl font-black text-white leading-tight relative z-10">
+                            How would you feel buying this for a solo night or as a gift to friends?
+                        </h2>
+                        <p class="text-hei-red mt-6 font-bold relative z-10 text-xl">Why so?</p>
+                    </div>
+                </div>
+
+                <!-- CARD 16: Phase 3 - Q4 -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.3)] border border-hei-black flex flex-col overflow-hidden" data-bg="bg-hei-black">
+                    <div class="bg-hei-red px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 3 (20 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center items-center text-center no-scrollbar relative">
+                        <span class="absolute top-2 left-4 text-8xl text-white/5 font-black select-none">Q</span>
+                        <h2 class="text-2xl md:text-3xl font-black text-white leading-tight relative z-10">
+                            On the flip side, point to me an alcoholic drink that looks like the <span class="text-hei-red">opposite</span> of premium.
+                        </h2>
+                        <p class="text-slate-300 mt-6 font-medium relative z-10 text-lg">Why do you think so?</p>
+                    </div>
+                </div>
+
+                <!-- CARD 17: Phase 4 Setup -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-hei-green flex flex-col overflow-hidden" data-bg="bg-hei-green">
+                    <div class="bg-hei-dark px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 4 (15 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center no-scrollbar text-center">
+                        <h2 class="text-3xl font-black text-white mb-2 uppercase tracking-tight">Debrief & Reflections</h2>
+                        
+                        <div class="mt-8 space-y-6">
+                            <div class="bg-white/10 p-4 rounded-xl border border-white/20 shadow-sm backdrop-blur-sm">
+                                <h3 class="text-xs font-bold text-hei-silver uppercase tracking-wider mb-1">Location</h3>
+                                <p class="text-lg font-bold text-white">Sit-down coffee spot / Quiet area nearby</p>
+                            </div>
+                            
+                            <div class="bg-hei-dark/30 p-4 rounded-xl border border-hei-dark/50">
+                                <h3 class="text-xs font-bold text-hei-silver uppercase tracking-wider mb-1">Goal</h3>
+                                <p class="text-white font-medium">Synthesize observations into concrete, actionable product opportunities.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 18: Phase 4 - Q1 -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-hei-green flex flex-col overflow-hidden" data-bg="bg-hei-green">
+                    <div class="bg-hei-dark px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 4 (15 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center items-center text-center no-scrollbar relative">
+                        <span class="absolute top-2 left-4 text-8xl text-white/10 font-black select-none">Q</span>
+                        <h2 class="text-2xl md:text-3xl font-black text-white leading-tight relative z-10">
+                            Based on the premium shops we visited today, what premium cues can we take away for the <span class="text-hei-black bg-white px-2 rounded">beer category</span>?
+                        </h2>
+                    </div>
+                </div>
+
+                <!-- CARD 19: Phase 4 - Q2 -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-hei-green flex flex-col overflow-hidden" data-bg="bg-hei-green">
+                    <div class="bg-hei-dark px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 4 (15 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center items-center text-center no-scrollbar relative">
+                        <span class="absolute top-2 left-4 text-8xl text-white/10 font-black select-none">Q</span>
+                        <h2 class="text-2xl md:text-3xl font-black text-white leading-tight relative z-10">
+                            Thinking of the premium retailers vs. the alcohol shelf...
+                        </h2>
+                        <p class="text-white/90 mt-6 font-medium relative z-10 text-xl">Where is the beer category <strong class="text-hei-red">falling short or feeling lazy</strong>?</p>
+                    </div>
+                </div>
+
+                <!-- CARD 20: Phase 4 - Q3 -->
+                <div class="cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-hei-green flex flex-col overflow-hidden" data-bg="bg-hei-green">
+                    <div class="bg-hei-dark px-5 py-3 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold uppercase tracking-wider">Phase 4 (15 Mins)</span>
+                    </div>
+                    <div class="cue-card-content p-6 overflow-y-auto flex-1 flex flex-col justify-center items-center text-center no-scrollbar relative">
+                        <span class="absolute top-2 left-4 text-8xl text-white/10 font-black select-none">Q</span>
+                        <h2 class="text-2xl md:text-3xl font-black text-white leading-tight relative z-10">
+                            If you had to design the <span class="text-hei-black bg-white px-2 rounded">ultimate premium beer</span>, what does it look like and what is its story?
+                        </h2>
+                        <p class="text-white/80 mt-6 font-bold uppercase tracking-widest relative z-10 text-sm">Be as descriptive as possible.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Navigation Controls -->
+            <div class="flex items-center justify-between gap-4 mt-8 mb-6 w-full">
+                <button onclick="prevCard()" id="btn-prev" class="flex-1 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-bold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hei-green disabled:opacity-40 disabled:cursor-not-allowed bg-white text-hei-black border border-slate-200 hover:bg-slate-50 h-14 px-4 shadow-sm active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                    Prev
+                </button>
+                <button onclick="nextCard()" id="btn-next" class="flex-1 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-bold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hei-green disabled:opacity-40 disabled:cursor-not-allowed bg-hei-green text-white hover:bg-hei-dark h-14 px-4 shadow-md active:scale-95">
+                    Next
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JavaScript for Interactivity -->
+    <script>
+        let currentCard = 0;
+        const cards = document.querySelectorAll('.cue-card');
+        const totalCards = cards.length;
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const cardStack = document.getElementById('card-stack');
+
+        function scrollToCards() {
+            document.getElementById('cue-cards-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateCards() {
+            cards.forEach((card, index) => {
+                // Get the specific background class for this card
+                const bgClass = card.getAttribute('data-bg') || 'bg-white';
+                
+                // Reset classes while preserving base styling and background
+                card.className = `cue-card card-transition absolute inset-0 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border ${card.classList.contains('border-hei-black') ? 'border-hei-black' : card.classList.contains('border-hei-green') ? 'border-hei-green' : 'border-slate-200'} flex flex-col overflow-hidden ${bgClass}`;
+                
+                if (index === currentCard) {
+                    // Active Card
+                    card.classList.add('z-30', 'scale-100', 'translate-y-0', 'opacity-100');
+                } else if (index === currentCard + 1) {
+                    // Next Card (Peek 1)
+                    card.classList.add('z-20', 'scale-95', 'translate-y-4', 'opacity-70', 'pointer-events-none');
+                } else if (index === currentCard + 2) {
+                    // Next Next Card (Peek 2)
+                    card.classList.add('z-10', 'scale-90', 'translate-y-8', 'opacity-40', 'pointer-events-none');
+                } else if (index > currentCard + 2) {
+                    // Future Cards (Hidden below)
+                    card.classList.add('z-0', 'scale-85', 'translate-y-12', 'opacity-0', 'pointer-events-none');
+                } else if (index < currentCard) {
+                    // Past Cards (Slide up and fade)
+                    card.classList.add('z-40', 'scale-105', '-translate-y-16', 'opacity-0', 'pointer-events-none');
+                }
+            });
+
+            // Update Progress
+            progressText.innerText = `${currentCard + 1} / ${totalCards}`;
+            progressBar.style.width = `${((currentCard + 1) / totalCards) * 100}%`;
+
+            // Update Button States
+            btnPrev.disabled = currentCard === 0;
+            btnNext.disabled = currentCard === totalCards - 1;
+            
+            // Reset scroll position of the active card
+            const activeContent = cards[currentCard].querySelector('.cue-card-content');
+            if(activeContent) activeContent.scrollTop = 0;
+        }
+
+        function nextCard() {
+            if (currentCard < totalCards - 1) {
+                currentCard++;
+                updateCards();
+            }
+        }
+
+        function prevCard() {
+            if (currentCard > 0) {
+                currentCard--;
+                updateCards();
+            }
+        }
+
+        // Initialize
+        updateCards();
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') {
+                e.preventDefault();
+                nextCard();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevCard();
+            }
+        });
+
+        // Swipe Gestures for Mobile
+        let touchstartX = 0;
+        let touchendX = 0;
+        let touchstartY = 0;
+        let touchendY = 0;
+
+        function handleGesture() {
+            const xDiff = touchstartX - touchendX;
+            const yDiff = touchstartY - touchendY;
+            
+            // Ensure it's a horizontal swipe and not a vertical scroll
+            if (Math.abs(xDiff) > Math.abs(yDiff) && Math.abs(xDiff) > 50) {
+                if (touchendX < touchstartX) {
+                    nextCard(); // Swiped left
+                }
+                if (touchendX > touchstartX) {
+                    prevCard(); // Swiped right
+                }
+            }
+        }
+
+        cardStack.addEventListener('touchstart', e => {
+            touchstartX = e.changedTouches[0].screenX;
+            touchstartY = e.changedTouches[0].screenY;
+        }, {passive: true});
+
+        cardStack.addEventListener('touchend', e => {
+            touchendX = e.changedTouches[0].screenX;
+            touchendY = e.changedTouches[0].screenY;
+            handleGesture();
+        }, {passive: true});
+    </script>
+</body>
+</html>
